@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trilogie Hotkey Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --panel: #fcfbf8;
+      --panel-2: #f0ece4;
+      --text: #23211d;
+      --muted: #6d6a64;
+      --border: #d8d2c7;
+      --primary: #0f6b70;
+      --primary-2: #0b4f53;
+      --danger: #a63c3c;
+      --danger-bg: #f6e0e0;
+      --warn: #8a5b00;
+      --warn-bg: #f7edd2;
+      --ok: #2e6a22;
+      --ok-bg: #deedd8;
+      --shadow: 0 10px 30px rgba(35,33,29,.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+    }
+    .sub {
+      color: var(--muted);
+      max-width: 900px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      padding: 12px 14px;
+      font: inherit;
+      color: inherit;
+    }
+    textarea {
+      min-height: 230px;
+      resize: vertical;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .notice {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .notice.warn { background: var(--warn-bg); color: #604300; border-color: #dfc98d; }
+    .notice.ok { background: var(--ok-bg); color: #1e4f16; border-color: #b8d5aa; }
+    .notice.danger { background: var(--danger-bg); color: #7c2323; border-color: #ddb1b1; }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .output {
+      min-height: 250px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+    }
+    .mini {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .line-list {
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+    .editor-wrap {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+    .guide {
+      min-height: 230px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-2);
+      padding: 8px 6px;
+      overflow: auto;
+      font-size: 12px;
+    }
+    .guide-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 24px;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 2px 4px;
+      white-space: nowrap;
+    }
+    .guide-line.blank {
+      background: #fff7df;
+      color: #7a5600;
+    }
+    .guide-arrow {
+      font-size: 12px;
+      width: 12px;
+      text-align: center;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .guide-num {
+      min-width: 18px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .line-item.over {
+      border-color: #cf7c7c;
+      background: #fff5f5;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .pill.over { background: #f2cdcd; color: #7c2323; }
+    .muted { color: var(--muted); }
+    .hidden { display: none; }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .field-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Trilogie Hotkey Generator</h1>
+      <div class="sub">Enter one comment or one keying step per line. The app will automatically build the Trilogie definition string for you, including comment prefixes and Enter markers, so the user never has to type <code>C</code>, <code>C*</code>, or <code>\r</code> manually.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        
+
+        <h2 class="section-title">Setup</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="mode">Mode</label>
+            <select id="mode">
+              <option value="comment">Comment</option>
+              <option value="silent">Silent Comment</option>
+              <option value="sequence">Keyed Sequence</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="example">Example</label>
+            <select id="example">
+              <option value="">Choose an example</option>
+              <option value="comment-contact">Comment: Contact info</option>
+              <option value="silent-basic">Silent comment: Two lines</option>
+              <option value="seq-basic">Keyed sequence: 10 / Y / blank / N / 1 / 0 / E</option>
+              <option value="seq-process">Keyed sequence: PROCESS example</option>
+              <option value="seq-numbered">Keyed sequence: Numbered N/Y pattern</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="steps">Entry box</label>
+            <div class="editor-wrap">
+              <div id="guide" class="guide" aria-hidden="true"></div>
+              <textarea id="steps" placeholder="Comment modes: one comment line per row&#10;Keyed sequence mode: one keying step per row&#10;Leave blank rows to create extra Enter actions"></textarea>
+            </div>
+
+            <div class="notice warn" style="margin-top:10px; margin-bottom:0;"><strong>Entry Notes:</strong> One line equals one comment line. The generator adds C\r automatically. Every Comment or Silent Comment line can contain a maximum of 26 characters of user text. Hard enters after the generated output will still trigger Enter in Trilogie. Blank rows inside the entry box are shown in the visual guide so you can see exactly where Enter actions will occur while building the string.</div>
+          </div>
+          <div class="field">
+            <label for="repeatToggle">Repeat sequence</label>
+            <select id="repeatToggle">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+          <div class="field" id="repeatCountWrap">
+            <label for="repeatCount">Repeat count</label>
+            <input id="repeatCount" type="number" min="1" step="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="numberedToggle">Numbered sequence</label>
+            <select id="numberedToggle">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+          <div class="field" id="startNumberWrap">
+            <label for="startNumber">Starting line number</label>
+            <input id="startNumber" type="number" min="0" step="1" value="1" />
+          </div>
+        </div>
+
+        <div style="margin-top:16px" class="row">
+          <button class="btn" id="copyBtn">Copy output</button>
+          <button class="btn secondary" id="clearBtn">Clear</button>
+          <span class="hint" id="copyStatus"></span>
+        </div>
+        <div class="hint" style="margin-top:12px;">For questions, comments or suggestions, please reach out to <a href="mailto:michael.muscaro@ferguson.com">michael.muscaro@ferguson.com</a></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Live output</h2>
+        <div id="status" class="notice ok">Ready.</div>
+        <div class="field full">
+          <label>Copy-ready definition string</label>
+          <div id="output" class="output"></div>
+        </div>
+        <div class="field full" style="margin-top:16px;">
+          <label>Line review</label>
+          <div class="mini">
+            <div id="lineList" class="line-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mode = document.getElementById('mode');
+    const example = document.getElementById('example');
+    const steps = document.getElementById('steps');
+    const repeatToggle = document.getElementById('repeatToggle');
+    const repeatCount = document.getElementById('repeatCount');
+    const numberedToggle = document.getElementById('numberedToggle');
+    const startNumber = document.getElementById('startNumber');
+    const startNumberWrap = document.getElementById('startNumberWrap');
+    const repeatCountWrap = document.getElementById('repeatCountWrap');
+    const output = document.getElementById('output');
+    const guide = document.getElementById('guide');
+    const lineList = document.getElementById('lineList');
+    const status = document.getElementById('status');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function normalizeLines(value) {
+      return value.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    }
+
+    function updateVisibility() {
+      const isSequence = mode.value === 'sequence';
+      repeatToggle.disabled = !isSequence;
+      numberedToggle.disabled = !isSequence;
+      repeatCountWrap.classList.toggle('hidden', !isSequence || repeatToggle.value !== 'yes');
+      startNumberWrap.classList.toggle('hidden', !isSequence || numberedToggle.value !== 'yes');
+      if (!isSequence) {
+        repeatToggle.value = 'no';
+        numberedToggle.value = 'no';
+      }
+
+    }
+
+    function makeComment(lines, prefix) {
+      // Each line becomes prefix\rtext\r — blank lines become prefix\r\r
+      return lines.map(line => `${prefix}\\r${line}\\r`).join('');
+    }
+
+    function buildSequence(lines, numbered, start, count) {
+      const base = lines.join('\\r');
+      const tail = base.length ? `${base}\\r` : '';
+      if (count < 1) return '';
+      if (!numbered) {
+        return Array.from({length: count}, () => tail).join('');
+      }
+      let current = start;
+      let result = '';
+      for (let i = 0; i < count; i++) {
+        result += `${current}\\r${tail}`;
+        current += 1;
+      }
+      return result;
+    }
+
+    function renderGuide(lines, isCommentMode) {
+      guide.innerHTML = "";
+      const visibleLines = lines.length ? lines : [""];
+      visibleLines.forEach((line, index) => {
+        const row = document.createElement('div');
+        const isBlank = line === "";
+        row.className = "guide-line" + (isBlank ? " blank" : "");
+        const arrow = document.createElement('span');
+        arrow.className = "guide-arrow";
+        arrow.textContent = "▸";
+        const num = document.createElement('span');
+        num.className = "guide-num";
+        num.textContent = String(index + 1);
+        const label = document.createElement('span');
+        label.textContent = isBlank ? (isCommentMode ? "blank row" : "blank enter") : "text";
+        row.append(arrow, num, label);
+        guide.appendChild(row);
+      });
+    }
+
+    function renderLineReview(lines, isCommentMode) {
+      lineList.innerHTML = '';
+      if (!lines.length || (lines.length === 1 && lines[0] === '')) {
+        lineList.innerHTML = '<div class="muted">No lines entered yet.</div>';
+        return { hasOverflow: false, visibleCount: 0 };
+      }
+      let hasOverflow = false;
+      let visibleCount = 0;
+      lines.forEach((line, index) => {
+        const item = document.createElement('div');
+        const count = line.length;
+        const over = isCommentMode && line.trim() !== '' && count > 26;
+        if (over) hasOverflow = true;
+        if (line.trim() !== '' || !isCommentMode) visibleCount += 1;
+        item.className = 'line-item' + (over ? ' over' : '');
+        const left = document.createElement('div');
+        left.textContent = isCommentMode
+          ? `Line ${index + 1}: ${line === '' ? '[blank]' : line}`
+          : `Step ${index + 1}: ${line === '' ? '[blank enter]' : line}`;
+        const pill = document.createElement('span');
+        pill.className = 'pill' + (over ? ' over' : '');
+        pill.textContent = isCommentMode ? `${count}/26` : `${count} char`;
+        item.append(left, pill);
+        lineList.appendChild(item);
+      });
+      return { hasOverflow, visibleCount };
+    }
+
+    function updateStatus(kind, text) {
+      status.className = `notice ${kind}`;
+      status.textContent = text;
+    }
+
+    function build() {
+      updateVisibility();
+      const lines = normalizeLines(steps.value);
+      const isCommentMode = mode.value === 'comment' || mode.value === 'silent';
+      renderGuide(lines, isCommentMode);
+      const review = renderLineReview(lines, isCommentMode);
+      let finalString = '';
+
+      if (mode.value === 'comment') {
+        finalString = makeComment(lines, 'C');
+      } else if (mode.value === 'silent') {
+        finalString = makeComment(lines, 'C*');
+      } else {
+        const count = Math.max(1, parseInt(repeatCount.value || '1', 10));
+        const start = Math.max(0, parseInt(startNumber.value || '1', 10));
+        const numbered = numberedToggle.value === 'yes';
+        const repeats = repeatToggle.value === 'yes' ? count : 1;
+        finalString = buildSequence(lines, numbered, start, repeats);
+      }
+
+      output.textContent = finalString;
+
+      if (isCommentMode) {
+        if (review.hasOverflow) {
+          updateStatus('danger', 'One or more comment lines are over 26 characters. Shorten those lines before copying.');
+          copyBtn.disabled = true;
+        } else {
+          const label = mode.value === 'silent' ? 'silent comment' : 'comment';
+          updateStatus('ok', `Valid ${label} output. Prefixes and Enter markers are being added automatically.`);
+          copyBtn.disabled = false;
+        }
+      } else {
+        const numbered = numberedToggle.value === 'yes' && repeatToggle.value === 'yes';
+        if (numbered) {
+          updateStatus('ok', 'Numbered keyed sequence ready. Each repeat starts with the next line number.');
+        } else if (repeatToggle.value === 'yes') {
+          updateStatus('ok', 'Repeated keyed sequence ready. The sequence is being physically duplicated.');
+        } else {
+          updateStatus('ok', 'Keyed sequence ready. Blank lines are preserved as Enter actions.');
+        }
+        copyBtn.disabled = false;
+      }
+    }
+
+    function loadExample(value) {
+      if (!value) return;
+      if (value === 'comment-contact') {
+        mode.value = 'comment';
+        steps.value = 'Thank you, Jon Doe\n111-111-1234\njon.doe@ferguson.com';
+      }
+      if (value === 'silent-basic') {
+        mode.value = 'silent';
+        steps.value = 'Internal follow-up\nCall vendor tomorrow';
+      }
+      if (value === 'seq-basic') {
+        mode.value = 'sequence';
+        steps.value = '10\nY\n\nN\n1\n0\nE';
+      }
+      if (value === 'seq-process') {
+        mode.value = 'sequence';
+        steps.value = 'PROCESS\nN\n8\nSL;RTL\n\nE\nN\nY';
+      }
+      if (value === 'seq-numbered') {
+        mode.value = 'sequence';
+        repeatToggle.value = 'yes';
+        numberedToggle.value = 'yes';
+        repeatCount.value = '14';
+        startNumber.value = '1';
+        steps.value = '\n\n\n\n\nN\nY\n\n';
+      }
+      updateVisibility();
+      build();
+    }
+
+    [mode, steps, repeatToggle, repeatCount, numberedToggle, startNumber].forEach(el => {
+      el.addEventListener('input', build);
+      el.addEventListener('change', build);
+    });
+
+    example.addEventListener('change', (e) => loadExample(e.target.value));
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(output.textContent);
+        copyStatus.textContent = 'Copied.';
+      } catch (e) {
+        copyStatus.textContent = 'Copy failed. Select and copy manually.';
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      steps.value = '';
+      example.value = '';
+      mode.value = 'comment';
+      repeatToggle.value = 'no';
+      numberedToggle.value = 'no';
+      repeatCount.value = '1';
+      startNumber.value = '1';
+      copyStatus.textContent = '';
+      build();
+    });
+
+    build();
+  </script>
+</body>
+</html>
